@@ -41,12 +41,22 @@
       font-weight: 700;
     }
 
+    select,
     input {
       width: 100%;
       padding: 12px;
       font-size: 16px;
       border: 1px solid #bcccdc;
       border-radius: 6px;
+      background: #ffffff;
+    }
+
+    .language-control {
+      margin-bottom: 20px;
+    }
+
+    .form-field {
+      margin-bottom: 14px;
     }
 
     button {
@@ -78,35 +88,94 @@
 </head>
 <body>
   <main>
-    <h1>Hello World</h1>
+    <div class="language-control">
+      <label for="idioma" data-i18n="languageLabel">Idioma</label>
+      <select id="idioma">
+        <option value="es">Español</option>
+        <option value="en">English</option>
+      </select>
+    </div>
 
-    <label for="nombre">Escribe tu nombre</label>
-    <input id="nombre" type="text" placeholder="Tu nombre">
+    <h1 data-i18n="title">Hello World</h1>
 
-    <button id="mostrarSaludo" type="button">Mostrar saludo</button>
+    <div class="form-field">
+      <label for="nombre" data-i18n="label">Escribe tu nombre</label>
+      <input id="nombre" type="text" placeholder="Tu nombre">
+    </div>
+
+    <button id="mostrarSaludo" type="button" data-i18n="button">Mostrar saludo</button>
 
     <p id="saludo" aria-live="polite"></p>
   </main>
 
   <script>
+    const selectorIdioma = document.getElementById('idioma');
     const inputNombre = document.getElementById('nombre');
     const botonSaludo = document.getElementById('mostrarSaludo');
     const textoSaludo = document.getElementById('saludo');
+    let idioma = navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
+
+    const textos = {
+      es: {
+        pageTitle: 'Hola Mundo',
+        languageLabel: 'Idioma',
+        title: 'Hola Mundo',
+        label: 'Escribe tu nombre',
+        placeholder: 'Tu nombre',
+        button: 'Mostrar saludo',
+        greeting: (nombre) => `Hola, ${nombre}. Bienvenido a Hola Mundo.`,
+        emptyName: 'Por favor, escribe tu nombre.'
+      },
+      en: {
+        pageTitle: 'Hello World',
+        languageLabel: 'Language',
+        title: 'Hello World',
+        label: 'Enter your name',
+        placeholder: 'Your name',
+        button: 'Show greeting',
+        greeting: (name) => `Hello, ${name}. Welcome to Hello World.`,
+        emptyName: 'Please enter your name.'
+      }
+    };
+
+    function aplicarIdioma() {
+      const contenido = textos[idioma];
+
+      document.documentElement.lang = idioma;
+      document.title = contenido.pageTitle;
+      selectorIdioma.value = idioma;
+      inputNombre.placeholder = contenido.placeholder;
+
+      document.querySelectorAll('[data-i18n]').forEach((elemento) => {
+        const clave = elemento.dataset.i18n;
+        elemento.textContent = contenido[clave];
+      });
+    }
 
     function mostrarSaludo() {
       const nombre = inputNombre.value.trim();
+      const contenido = textos[idioma];
+
       textoSaludo.textContent = nombre
-        ? `Hola, ${nombre}. Bienvenido a Hello World.`
-        : 'Por favor, escribe tu nombre.';
+        ? contenido.greeting(nombre)
+        : contenido.emptyName;
     }
 
     botonSaludo.addEventListener('click', mostrarSaludo);
+
+    selectorIdioma.addEventListener('change', () => {
+      idioma = selectorIdioma.value;
+      textoSaludo.textContent = '';
+      aplicarIdioma();
+    });
 
     inputNombre.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') {
         mostrarSaludo();
       }
     });
+
+    aplicarIdioma();
   </script>
 </body>
 </html>
